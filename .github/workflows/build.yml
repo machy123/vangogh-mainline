@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -50,3 +53,15 @@ jobs:
             out/sm7250-xiaomi-vangogh.dtb
             out/initramfs.cpio.gz
             out/boot.img
+
+      - name: Publish boot image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ci-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create ci-latest --repo "$GITHUB_REPOSITORY" \
+              --title "CI boot image" \
+              --notes "Rolling latest mainline boot image; rebuilt on every push."
+          gh release upload ci-latest \
+            out/boot.img out/Image.gz out/sm7250-xiaomi-vangogh.dtb out/initramfs.cpio.gz \
+            --repo "$GITHUB_REPOSITORY" --clobber
