@@ -14,13 +14,21 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev
+          sudo apt-get install -y gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev \
+            busybox-static cpio python3-pip
+          sudo apt-get install -y busybox-extras || true
 
       - name: Build kernel
         run: ./scripts/build-kernel.sh
+
+      - name: Package boot image
+        run: |
+          sudo python3 -m pip install --break-system-packages mkbootimg
+          ./scripts/mkinitramfs.sh
+          ./scripts/mkbootimg.sh
 
       - name: Upload kernel artifacts
         uses: actions/upload-artifact@v4
         with:
           name: vangogh-out
-          path: out/Image.gz
+          path: out/

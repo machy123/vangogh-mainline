@@ -1,0 +1,117 @@
+#!/bin/sh
+# vangogh mainline initramfs: USB NCM network + ACM serial console.
+# Adapted from avicii-mainline's initramfs/init (GPL-2.0).
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs dev /dev
+mkdir -p /dev/pts /run /tmp /newroot /etc /var/run
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+mount -t configfs configfs /sys/kernel/config
+
+# Log of the previous boot, if ramoops captured one.
+mount -t pstore pstore /sys/fs/pstore 2>/dev/null
+mkdir -p /run/prev-boot
+cp /sys/fs/pstore/* /run/prev-boot/ 2>/dev/null
+
+hostname vangogh
+echo 1 > /proc/sys/kernel/sysrq
+
+# The kernel does not service the hardware watchdog before init.
+[ -c /dev/watchdog0 ] && watchdog -t 5 -T 30 /dev/watchdog0
+
+# Run a busybox applet from busybox or busybox-extras, whichever has it.
+bb_run() {
+    applet="$1"
+    if busybox --list 2>/dev/null | grep -qx "$applet"; then
+        busybox "$@"
+    elif command -v busybox-extras >/dev/null 2>&1 && \
+         busybox-extras --list 2>/dev/null | grep -qx "$applet"; then
+        busybox-extras "$@"
+    else
+        echo "initramfs: applet unavailable: $applet" > /dev/kmsg
+        return 1
+    fi
+}
+
+# --- USB gadget: NCM network + ACM serial ---
+G=/sys/kernel/config/usb_gadget/g1
+mkdir -p "$G"
+echo 0x2717 > "$G/idVendor"
+echo 0x0104 > "$G/idProduct"
+mkdir -p "$G/strings/0x409"
+echo vangogh-linux > "$G/strings/0x409/serialnumber"
+echo Xiaomi > "$G/strings/0x409/manufacturer"
+echo "Mi 10 Lite Zoom" > "$G/strings/0x409/product"
+mkdir -p "$G/configs/c.1/strings/0x409"
+echo "ncm+acm" > "$G/configs/c.1/strings/0x409/configuration"
+mkdir -p "$G/functions/ncm.usb0"
+# Fixed MACs so the host does not see a new DHCP client on every boot.
+echo 02:76:61:6e:67:01 > "$G/functions/ncm.usb0/host_addr"
+echo 02:76:61:6e:67:02 > "$G/functions/ncm.usb0/dev_addr"
+ln -s "$G/functions/ncm.usb0" "$G/configs/c.1/"
+mkdir -p "$G/functions/acm.GS0"
+ln -s "$G/functions/acm.GS0" "$G/configs/c.1/"
+
+i=0
+while [ $i -lt 30 ]; do
+    UDC=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+    [ -n "$UDC" ] && break
+    sleep 1
+    i=$((i + 1))
+done
+echo "initramfs: udc ${UDC:-none}" > /dev/kmsg
+[ -n "$UDC" ] && echo "$UDC" > "$G/UDC"
+
+ifconfig lo 127.0.0.1 up
+i=0
+while [ $i -lt 10 ] && ! ifconfig usb0 >/dev/null 2>&1; do
+    sleep 1
+    i=$((i + 1))
+done
+ifconfig usb0 172.16.42.1 netmask 255.255.255.0 up
+
+cat > /etc/udhcpd.conf <<EOF
+start 172.16.42.2
+end 172.16.42.2
+interface usb0
+option subnet 255.255.255.0
+option lease 86400
+lease_file /run/udhcpd.leases
+pidfile /run/udhcpd.pid
+EOF
+touch /run/udhcpd.leases
+bb_run udhcpd /etc/udhcpd.conf
+bb_run telnetd -l /bin/sh
+
+[ -c /dev/ttyGS0 ] && (while :; do setsid sh -c 'exec sh </dev/ttyGS0 >/dev/ttyGS0 2>&1'; sleep 1; done) &
+
+# --- switch to the installed root filesystem, if requested ---
+if grep -qw vangogh.boot=root /proc/cmdline; then
+    i=0
+    rootdev=""
+    while [ $i -lt 15 ]; do
+        rootdev=$(findfs LABEL=vangoghroot 2>/dev/null) && break
+        sleep 1
+        i=$((i + 1))
+    done
+    if [ -n "$rootdev" ] && mount -t ext4 -o noatime "$rootdev" /newroot && [ -x /newroot/sbin/init ]; then
+        echo "initramfs: switching to root on $rootdev" > /dev/kmsg
+        killall watchdog 2>/dev/null
+        umount /sys/fs/pstore /sys/kernel/config 2>/dev/null
+        for m in dev proc sys run; do mount -o move "/$m" "/newroot/$m"; done
+        exec switch_root /newroot /sbin/init
+    fi
+    echo "initramfs: root not usable (${rootdev:-none}), staying here" > /dev/kmsg
+    umount /newroot 2>/dev/null
+fi
+
+echo "initramfs up: telnet 172.16.42.1" > /dev/kmsg
+
+# Keep the shell alive on the ACM port if the gadget came up.
+while :; do
+    sleep 3600
+done

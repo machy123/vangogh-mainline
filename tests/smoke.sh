@@ -59,4 +59,73 @@ if [ -f .github/workflows/build.yml ] && ! grep -q 'ubuntu-24.04' .github/workfl
   fail=1
 fi
 
+# Task 3: vendored patch stack
+for f in scripts/fetch-patches.sh patches/series docs/patches.md; do
+  if [ ! -f "$f" ]; then
+    echo "missing: $f"
+    fail=1
+  fi
+done
+
+if [ -f scripts/fetch-patches.sh ]; then
+  sh -n scripts/fetch-patches.sh || fail=1
+fi
+
+if [ -f patches/series ]; then
+  while IFS= read -r p; do
+    case "$p" in ''|'#'*) continue ;; esac
+    [ -f "$p" ] || { echo "series references missing patch: $p"; fail=1; }
+  done < patches/series
+  grep -q '01-bindings.patch' patches/series || { echo "series lacks 01-bindings"; fail=1; }
+fi
+
+# Task 4: vangogh board DTS patch
+DTS_PATCH=patches/vangogh/0100-arm64-dts-qcom-add-xiaomi-vangogh.patch
+if [ ! -f "$DTS_PATCH" ]; then
+  echo "missing: $DTS_PATCH"
+  fail=1
+else
+  grep -q 'sm7250-xiaomi-vangogh.dts' "$DTS_PATCH" || { echo "DTS patch lacks the board dts"; fail=1; }
+  grep -q 'xiaomi,vangogh' "$DTS_PATCH" || { echo "DTS patch lacks the vangogh compatible"; fail=1; }
+fi
+if [ -f patches/series ] && ! grep -q '0100-arm64-dts-qcom-add-xiaomi-vangogh.patch' patches/series; then
+  echo "series lacks the vangogh DTS patch"
+  fail=1
+fi
+[ -f configs/vangogh-base.config ] || { echo "missing: configs/vangogh-base.config"; fail=1; }
+
+# Task 5: initramfs and boot image packaging
+for f in initramfs/init scripts/mkinitramfs.sh scripts/mkbootimg.sh configs/vangogh-usb.config; do
+  [ -f "$f" ] || { echo "missing: $f"; fail=1; }
+done
+for f in initramfs/init scripts/mkinitramfs.sh scripts/mkbootimg.sh; do
+  [ -f "$f" ] && { sh -n "$f" || fail=1; }
+done
+if [ -f initramfs/init ] && ! grep -q '172.16.42.1' initramfs/init; then
+  echo "initramfs/init lacks the USB network address"
+  fail=1
+fi
+if [ -f initramfs/init ] && ! grep -q 'mkdir -p /dev/pts /run /tmp /newroot /etc /var/run' initramfs/init; then
+  echo "initramfs/init does not create /etc and /var/run"
+  fail=1
+fi
+if [ -f scripts/mkinitramfs.sh ] && ! grep -q 'initramfs-root/var/run' scripts/mkinitramfs.sh; then
+  echo "mkinitramfs.sh does not create /etc and /var/run"
+  fail=1
+fi
+if [ -f scripts/mkbootimg.sh ] && ! grep -q -- '--header_version 2' scripts/mkbootimg.sh; then
+  echo "mkbootimg.sh lacks the Android boot header v2"
+  fail=1
+fi
+
+# Task 6: mainline boot flashing
+for f in scripts/flash-boot.sh docs/bringup-log.md; do
+  [ -f "$f" ] || { echo "missing: $f"; fail=1; }
+done
+if [ -f scripts/flash-boot.sh ]; then
+  sh -n scripts/flash-boot.sh || fail=1
+  grep -q 'erase dtbo' scripts/flash-boot.sh || { echo "flash-boot.sh does not erase dtbo"; fail=1; }
+  grep -q 'vangogh' scripts/flash-boot.sh || { echo "flash-boot.sh lacks the product check"; fail=1; }
+fi
+
 exit "$fail"
