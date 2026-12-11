@@ -1,0 +1,5 @@
+stock/
+build/
+out/
+firmware/
+prebuilt/fw-*/
