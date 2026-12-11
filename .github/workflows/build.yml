@@ -45,4 +45,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vangogh-out
-          path: out/
+          path: |
+            out/Image.gz
+            out/sm7250-xiaomi-vangogh.dtb
+            out/initramfs.cpio.gz
+            out/boot.img
