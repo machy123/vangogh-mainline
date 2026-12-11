@@ -1,0 +1,13 @@
+patches/upstream/01-bindings.patch
+patches/upstream/02-clk.patch
+patches/upstream/03-pinctrl.patch
+patches/upstream/04-interconnect.patch
+patches/upstream/05-soc-pm.patch
+patches/upstream/06-ufs.patch
+patches/upstream/07-display.patch
+patches/upstream/08-iommu.patch
+patches/upstream/09-power.patch
+patches/upstream/11-remoteproc.patch
+patches/upstream/13-media.patch
+patches/upstream/14-dts.patch
+patches/vangogh/0100-arm64-dts-qcom-add-xiaomi-vangogh.patch
