@@ -37,3 +37,13 @@ project (we build only `qcom/sm7250-xiaomi-vangogh.dtb`), but it carries the
 
 `13-media.patch` was kept because venus does not affect boot; if it fails to
 apply or compile, drop it from `patches/series` and record the reason here.
+
+## Vangogh patches (this project)
+
+| Patch | Purpose |
+|---|---|
+| `0100-arm64-dts-qcom-add-xiaomi-vangogh.patch` | Minimal M1 board DTS: reserved memory, regulators, UFS, USB gadget |
+| `0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch` | Panel driver, Kconfig/Makefile and the DTS nodes that enable display |
+
+`0200` carries the DTS changes instead of editing `0100`: once a patch is in
+the series, editing it would invalidate every later patch context.

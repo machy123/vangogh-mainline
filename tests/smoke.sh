@@ -94,6 +94,22 @@ if [ -f patches/series ] && ! grep -q '0100-arm64-dts-qcom-add-xiaomi-vangogh.pa
 fi
 [ -f configs/vangogh-base.config ] || { echo "missing: configs/vangogh-base.config"; fail=1; }
 
+# Task 7: Xiaomi j9-38-0a-0a panel driver
+PANEL_PATCH=patches/vangogh/0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch
+if [ ! -f "$PANEL_PATCH" ]; then
+  echo "missing: $PANEL_PATCH"
+  fail=1
+else
+  grep -q 'panel-xiaomi-j9-38-0a-0a.c' "$PANEL_PATCH" || { echo "panel patch lacks the driver"; fail=1; }
+  grep -q 'devm_drm_panel_alloc' "$PANEL_PATCH" || { echo "panel driver uses the removed drm_panel_init API"; fail=1; }
+  grep -q 'xiaomi,j9-38-0a-0a' "$PANEL_PATCH" || { echo "panel patch lacks the panel node"; fail=1; }
+fi
+if [ -f patches/series ] && ! grep -q '0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch' patches/series; then
+  echo "series lacks the panel driver patch"
+  fail=1
+fi
+[ -f configs/vangogh-display.config ] || { echo "missing: configs/vangogh-display.config"; fail=1; }
+
 # Task 5: initramfs and boot image packaging
 for f in initramfs/init scripts/mkinitramfs.sh scripts/mkbootimg.sh configs/vangogh-usb.config; do
   [ -f "$f" ] || { echo "missing: $f"; fail=1; }
