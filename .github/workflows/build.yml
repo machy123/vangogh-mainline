@@ -19,7 +19,23 @@ jobs:
           sudo apt-get install -y busybox-extras || true
 
       - name: Build kernel
-        run: ./scripts/build-kernel.sh
+        run: |
+          set -o pipefail
+          ./scripts/build-kernel.sh 2>&1 | tee build.log
+
+      - name: Annotate build errors
+        if: failure()
+        run: |
+          grep -nE "error:|fatal error|Error [0-9]|No rule to make target|not found" build.log | head -30 | while IFS= read -r line; do
+            echo "::error title=build::${line}"
+          done || true
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Package boot image
         run: |
