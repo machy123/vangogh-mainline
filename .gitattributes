@@ -6,3 +6,5 @@
 *.dtsi text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+patches/series text eol=lf
+.gitattributes text eol=lf

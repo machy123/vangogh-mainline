@@ -17,6 +17,7 @@ while IFS= read -r patch; do
     case "$patch" in
         ''|'#'*) continue ;;
     esac
+    patch=$(printf '%s' "$patch" | tr -d '\r')
     echo "applying $patch"
     git -C build/linux apply --index "$ROOT/$patch"
 done < "$SERIES"
