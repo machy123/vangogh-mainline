@@ -10,6 +10,8 @@ Boot image: `out/boot.img` (kernel + initramfs + `sm7250-xiaomi-vangogh.dtb`)
 - Flash command: `./scripts/flash-boot.sh` (erases `dtbo`, flashes `boot`, reboots)
 - Host USB device: `<fill>` (`lsusb` / Device Manager)
 - `ping 172.16.42.1`: `<pass/fail>`
+  (the Alpine initramfs has no udhcpd; set a static `172.16.42.2/24` on the
+  phone's USB network adapter unless a DHCP server is running)
 - Console: telnet/ACM/SSH `<fill>`
 - `uname -r`: `<fill>`
 - `cat /sys/class/udc/*/state`: `<fill>` (expected `configured`)

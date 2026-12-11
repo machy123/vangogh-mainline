@@ -154,6 +154,14 @@ if [ -f scripts/mkinitramfs.sh ] && ! grep -q 'initramfs-root/var/run' scripts/m
   echo "mkinitramfs.sh does not create /etc and /var/run"
   fail=1
 fi
+if [ -f scripts/mkinitramfs.sh ] && ! grep -q 'alpine-minirootfs' scripts/mkinitramfs.sh; then
+  echo "mkinitramfs.sh does not use the aarch64 Alpine minirootfs"
+  fail=1
+fi
+if [ -f scripts/mkinitramfs.sh ] && ! grep -q 'cpio -o -H newc -R 0:0' scripts/mkinitramfs.sh; then
+  echo "mkinitramfs.sh does not normalize cpio ownership"
+  fail=1
+fi
 if [ -f scripts/mkbootimg.sh ] && ! grep -q -- '--header_version 2' scripts/mkbootimg.sh; then
   echo "mkbootimg.sh lacks the Android boot header v2"
   fail=1
