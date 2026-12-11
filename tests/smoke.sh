@@ -134,6 +134,11 @@ fi
 for f in initramfs/init scripts/mkinitramfs.sh scripts/mkbootimg.sh configs/vangogh-usb.config; do
   [ -f "$f" ] || { echo "missing: $f"; fail=1; }
 done
+[ -f tools/mkbootimg.py ] || { echo "missing: tools/mkbootimg.py"; fail=1; }
+if [ -f scripts/mkbootimg.sh ] && ! grep -q 'tools/mkbootimg.py' scripts/mkbootimg.sh; then
+  echo "mkbootimg.sh does not use the vendored mkbootimg.py"
+  fail=1
+fi
 for f in initramfs/init scripts/mkinitramfs.sh scripts/mkbootimg.sh; do
   [ -f "$f" ] && { sh -n "$f" || fail=1; }
 done

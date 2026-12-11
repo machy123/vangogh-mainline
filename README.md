@@ -54,4 +54,5 @@ Only `boot`, `dtbo`, `vbmeta`, and `userdata` are ever flashed. `xbl`, `abl`,
 ## License
 
 Kernel patches: GPL-2.0-only, matching the Linux kernel. Scripts and tools:
-GPL-2.0-only.
+GPL-2.0-only. `tools/mkbootimg.py` is vendored from AOSP and remains
+Apache-2.0 (its header is preserved).

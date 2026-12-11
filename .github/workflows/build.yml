@@ -39,7 +39,6 @@ jobs:
 
       - name: Package boot image
         run: |
-          sudo python3 -m pip install --break-system-packages mkbootimg
           ./scripts/mkinitramfs.sh
           ./scripts/mkbootimg.sh
 
