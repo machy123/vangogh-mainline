@@ -21,6 +21,17 @@ The kernel is built in GitHub Actions (`.github/workflows/build.yml`) because th
 local Windows machine is too slow for a full kernel build. Push to a public repo
 and download the `vangogh-out` artifact.
 
+First cloud build:
+
+```sh
+# create an empty public repository named vangogh-mainline on GitHub, then
+git remote add origin https://github.com/<your-account>/vangogh-mainline.git
+git push -u origin main
+```
+
+The `build` workflow uploads `Image.gz`, `sm7250-xiaomi-vangogh.dtb`,
+`initramfs.cpio.gz` and `boot.img` as the `vangogh-out` artifact.
+
 Local build (Linux/WSL2, optional):
 
 ```sh
