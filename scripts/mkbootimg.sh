@@ -9,7 +9,7 @@ for f in out/Image.gz out/initramfs.cpio.gz out/sm7250-xiaomi-vangogh.dtb; do
     [ -f "$f" ] || { echo "missing $f; run build-kernel.sh and mkinitramfs.sh first" >&2; exit 1; }
 done
 
-python3 "$ROOT/tools/mkbootimg.py" --header_version 2 \
+"${PYTHON:-python3}" "$ROOT/tools/mkbootimg.py" --header_version 2 \
     --kernel out/Image.gz \
     --ramdisk out/initramfs.cpio.gz \
     --dtb out/sm7250-xiaomi-vangogh.dtb \
