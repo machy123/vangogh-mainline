@@ -87,6 +87,11 @@ if [ ! -f "$DTS_PATCH" ]; then
 else
   grep -q 'sm7250-xiaomi-vangogh.dts' "$DTS_PATCH" || { echo "DTS patch lacks the board dts"; fail=1; }
   grep -q 'xiaomi,vangogh' "$DTS_PATCH" || { echo "DTS patch lacks the vangogh compatible"; fail=1; }
+  if grep -q 'hyp_mem:' "$DTS_PATCH"; then
+    echo "DTS patch duplicates reserved-memory regions already in sm7250.dtsi"
+    fail=1
+  fi
+  grep -q '&reserved_memory' "$DTS_PATCH" || { echo "DTS patch lacks the &reserved_memory additions"; fail=1; }
 fi
 if [ -f patches/series ] && ! grep -q '0100-arm64-dts-qcom-add-xiaomi-vangogh.patch' patches/series; then
   echo "series lacks the vangogh DTS patch"
@@ -109,6 +114,21 @@ if [ -f patches/series ] && ! grep -q '0200-drm-panel-add-xiaomi-j9-38-0a-0a.pat
   fail=1
 fi
 [ -f configs/vangogh-display.config ] || { echo "missing: configs/vangogh-display.config"; fail=1; }
+
+# Task 8: FocalTech touch
+TOUCH_PATCH=patches/vangogh/0201-arm64-dts-vangogh-touch.patch
+if [ ! -f "$TOUCH_PATCH" ]; then
+  echo "missing: $TOUCH_PATCH"
+  fail=1
+else
+  grep -q 'focaltech,ft8719' "$TOUCH_PATCH" || { echo "touch patch lacks the FT8719 compatible"; fail=1; }
+  grep -q 'touchscreen@38' "$TOUCH_PATCH" || { echo "touch patch lacks the touchscreen node"; fail=1; }
+fi
+if [ -f patches/series ] && ! grep -q '0201-arm64-dts-vangogh-touch.patch' patches/series; then
+  echo "series lacks the touch patch"
+  fail=1
+fi
+[ -f configs/vangogh-touch.config ] || { echo "missing: configs/vangogh-touch.config"; fail=1; }
 
 # Task 5: initramfs and boot image packaging
 for f in initramfs/init scripts/mkinitramfs.sh scripts/mkbootimg.sh configs/vangogh-usb.config; do

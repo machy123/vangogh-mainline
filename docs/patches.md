@@ -42,8 +42,12 @@ apply or compile, drop it from `patches/series` and record the reason here.
 
 | Patch | Purpose |
 |---|---|
-| `0100-arm64-dts-qcom-add-xiaomi-vangogh.patch` | Minimal M1 board DTS: reserved memory, regulators, UFS, USB gadget |
+| `0100-arm64-dts-qcom-add-xiaomi-vangogh.patch` | Minimal M1 board DTS: regulators, UFS, USB gadget, ramoops/CMA |
 | `0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch` | Panel driver, Kconfig/Makefile and the DTS nodes that enable display |
+| `0201-arm64-dts-vangogh-touch.patch` | FocalTech FT8719 touch on i2c1 |
 
-`0200` carries the DTS changes instead of editing `0100`: once a patch is in
-the series, editing it would invalidate every later patch context.
+`0200` and `0201` carry the DTS changes instead of editing `0100`: once a patch
+is in the series, editing it would invalidate every later patch context.
+Reserved-memory carveouts come from `sm7250.dtsi`; the board DTS only adds
+`ramoops` and the CMA pool through `&reserved_memory`, so no label is defined
+twice.

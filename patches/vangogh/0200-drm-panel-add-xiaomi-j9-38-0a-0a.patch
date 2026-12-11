@@ -1,10 +1,10 @@
 diff --git a/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts b/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
-index 19c0a57..f5a4f48 100644
+index 4465170..ade3bec 100644
 --- a/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
 +++ b/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
-@@ -388,3 +388,48 @@
- 
- 	status = "okay";
+@@ -254,3 +254,48 @@
+ 		linux,cma-default;
+ 	};
  };
 +
 +&mdss {

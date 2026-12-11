@@ -1,0 +1,72 @@
+diff --git a/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts b/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
+index ade3bec..543487b 100644
+--- a/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
++++ b/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
+@@ -299,3 +299,67 @@
+ 
+ 	status = "okay";
+ };
++
++/ {
++	/* Downstream focaltech,vdd-gpio: TLMM gpio 8, active high */
++	tp_vdd: regulator-tp-vdd {
++		compatible = "regulator-fixed";
++		regulator-name = "tp_vdd";
++		regulator-min-microvolt = <3000000>;
++		regulator-max-microvolt = <3000000>;
++		gpio = <&tlmm 8 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++		regulator-boot-on;
++		pinctrl-names = "default";
++		pinctrl-0 = <&tp_vdd_default>;
++	};
++};
++
++&tlmm {
++	tp_int_default: tp-int-default-state {
++		pins = "gpio5";
++		function = "gpio";
++		drive-strength = <16>;
++		bias-pull-up;
++	};
++
++	tp_reset_default: tp-reset-default-state {
++		pins = "gpio4";
++		function = "gpio";
++		drive-strength = <16>;
++		bias-disable;
++		output-low;
++	};
++
++	tp_vdd_default: tp-vdd-default-state {
++		pins = "gpio8";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++		output-high;
++	};
++};
++
++&i2c1 {
++	clock-frequency = <400000>;
++
++	status = "okay";
++
++	touchscreen@38 {
++		compatible = "focaltech,ft8719";
++		reg = <0x38>;
++
++		interrupt-parent = <&tlmm>;
++		interrupts = <5 IRQ_TYPE_EDGE_FALLING>;
++		reset-gpios = <&tlmm 4 GPIO_ACTIVE_LOW>;
++
++		vcc-supply = <&tp_vdd>;
++		iovcc-supply = <&vreg_l1c_1p8>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&tp_int_default>, <&tp_reset_default>;
++
++		touchscreen-size-x = <1080>;
++		touchscreen-size-y = <2400>;
++	};
++};
