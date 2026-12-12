@@ -72,6 +72,22 @@ if [ -f scripts/build-kernel.sh ] && ! grep -q 'sm7250-xiaomi-vangogh.dtb' scrip
   fail=1
 fi
 
+# The initramfs loads no modules, so the boot-critical drivers must resolve to =y
+# after merge_config/olddefconfig; a silently demoted =m ships a dead boot image.
+if [ -f scripts/build-kernel.sh ]; then
+  grep -q 'not built in' scripts/build-kernel.sh || {
+    echo "build-kernel.sh does not verify that boot-critical drivers are built in"
+    fail=1
+  }
+  for sym in CONFIG_QCOM_WDT CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2 \
+             CONFIG_POWER_RESET_QCOM_PON CONFIG_USB_DWC3_QCOM CONFIG_USB_CONFIGFS; do
+    grep -q "$sym" scripts/build-kernel.sh || {
+      echo "build-kernel.sh config check omits $sym"
+      fail=1
+    }
+  done
+fi
+
 if [ -f .github/workflows/build.yml ] && ! grep -q 'ubuntu-24.04' .github/workflows/build.yml; then
   echo "workflow does not run on ubuntu-24.04"
   fail=1
