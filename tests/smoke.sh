@@ -116,6 +116,12 @@ if [ -f patches/series ] && ! grep -q '0100-arm64-dts-qcom-add-xiaomi-vangogh.pa
   fail=1
 fi
 [ -f configs/vangogh-base.config ] || { echo "missing: configs/vangogh-base.config"; fail=1; }
+if [ -f configs/vangogh-base.config ]; then
+  for sym in CONFIG_QCOM_WDT=y CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y \
+             CONFIG_POWER_RESET_QCOM_PON=y CONFIG_PSTORE_RAM=y; do
+    grep -q "^$sym\$" configs/vangogh-base.config || { echo "vangogh-base.config lacks $sym (must be built in, not a module)"; fail=1; }
+  done
+fi
 
 # Task 7: Xiaomi j9-38-0a-0a panel driver
 PANEL_PATCH=patches/vangogh/0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch
