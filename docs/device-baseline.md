@@ -5,6 +5,15 @@
 - Stock ROM: `vangogh_images_V13.0.9.0.SJVCNXM_20221102.0000.00_12.0_cn_2a6eaf2737.tgz`
   - MD5: `2a6eaf2737c8a3256e7cdb35b3d74e5b`
 - Bootloader: **unlocked** (user confirmed 2026-12-11)
+- Official package downloaded 2026-12-12: 5,405,130,226 bytes, MD5 verified.
+
+## Stock image checksums
+
+Extracted from the package above (`stock/SHA256SUMS`):
+
+- `boot.img`: `e6fd536426687d74320d768f22561302c53dc4d7577a9ef61d0ffdb894898141`
+- `dtbo.img`: `cfe52a3d25d6f8196b400a9930d918b3df8ac5152f4b0531484b521f3f42cba2`
+- `vbmeta.img`: `edb3e8dd6146fb9dad29c8589d49dce442c3dce00fd8d09a33a837d35d94f91b`
 
 ## Captured values
 

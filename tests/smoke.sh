@@ -31,6 +31,14 @@ if [ -f scripts/restore-stock.sh ] && ! grep -q 'vangogh' scripts/restore-stock.
   fail=1
 fi
 
+if [ -f scripts/fetch-stock.sh ]; then
+  grep -q "'\*/images/boot.img'" scripts/fetch-stock.sh || { echo "fetch-stock.sh lacks the nested boot.img member"; fail=1; }
+  if grep -q "'images/boot.img'" scripts/fetch-stock.sh; then
+    echo "fetch-stock.sh lists a member that the official archive does not contain"
+    fail=1
+  fi
+fi
+
 # Task 2: cloud build scaffold
 for f in scripts/fetch-kernel.sh scripts/apply-patches.sh scripts/build-kernel.sh \
          .github/workflows/build.yml docs/design.md LICENSE README.md; do

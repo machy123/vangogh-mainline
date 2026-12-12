@@ -43,12 +43,10 @@ if [ "${SKIP_MD5:-0}" != "1" ] && command -v md5sum >/dev/null 2>&1; then
 fi
 
 tar -xzf "$ROM_FILE" -C stock --wildcards \
-    '*/images/boot.img' 'images/boot.img' \
-    '*/images/dtbo.img' 'images/dtbo.img' \
-    '*/images/vbmeta.img' 'images/vbmeta.img'
+    '*/images/boot.img' '*/images/dtbo.img' '*/images/vbmeta.img'
 
 for img in boot dtbo vbmeta; do
-    src="$(find stock -type f -name "$img.img" | head -n 1)"
+    src="$(find stock -type f -path "*/images/$img.img" | head -n 1)"
     if [ -z "$src" ]; then
         echo "missing $img.img in $ROM_FILE" >&2
         exit 1
@@ -57,7 +55,7 @@ for img in boot dtbo vbmeta; do
 done
 
 # Keep only the three images we need; the extracted tree is several GB.
-find stock -mindepth 1 -maxdepth 1 -type d -name 'vangogh_images_*' -exec rm -rf {} +
+find stock -mindepth 1 -maxdepth 1 -type d -name 'vangogh_images_*' -exec rm -rf {} + || true
 
 sha256sum stock/boot.img stock/dtbo.img stock/vbmeta.img > stock/SHA256SUMS
 cat stock/SHA256SUMS
