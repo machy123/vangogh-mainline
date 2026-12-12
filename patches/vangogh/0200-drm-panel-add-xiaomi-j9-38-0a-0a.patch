@@ -89,7 +89,7 @@ new file mode 100644
 index 0000000..2f8d6a2
 --- /dev/null
 +++ b/drivers/gpu/drm/panel/panel-xiaomi-j9-38-0a-0a.c
-@@ -0,0 +1,356 @@
+@@ -0,0 +1,371 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Xiaomi j9-38-0a-0a panel (Mi 10 Lite Zoom / Mi 10 Youth Edition).
@@ -301,13 +301,28 @@ index 0000000..2f8d6a2
 +	return 0;
 +}
 +
++static int j9_panel_set_brightness(struct j9_panel *ctx, u16 brightness)
++{
++	/* The panel expects the 0x51 payload MSB first (bl-dcs-big-endian). */
++	u8 payload[2] = { brightness >> 8, brightness & 0xff };
++	ssize_t ret;
++
++	ret = mipi_dsi_dcs_write(ctx->dsi, MIPI_DCS_SET_DISPLAY_BRIGHTNESS,
++				 payload, sizeof(payload));
++	return ret < 0 ? ret : 0;
++}
++
 +static int j9_panel_enable(struct drm_panel *panel)
 +{
 +	struct j9_panel *ctx = panel_to_j9(panel);
 +	int ret;
 +
-+	ret = mipi_dsi_dcs_set_display_brightness(ctx->dsi,
-+						  ctx->backlight->props.brightness);
++	ret = j9_panel_set_brightness(ctx, ctx->backlight->props.brightness);
++	if (ret)
++		return ret;
++
++	/* The stock sequence turns the display on once the stream is running. */
++	ret = mipi_dsi_dcs_set_display_on(ctx->dsi);
 +	if (ret)
 +		return ret;
 +
@@ -338,7 +353,7 @@ index 0000000..2f8d6a2
 +	if (!ctx->prepared)
 +		return 0;
 +
-+	return mipi_dsi_dcs_set_display_brightness(ctx->dsi, bl->props.brightness);
++	return j9_panel_set_brightness(ctx, bl->props.brightness);
 +}
 +
 +static const struct backlight_ops j9_backlight_ops = {

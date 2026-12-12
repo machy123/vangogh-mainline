@@ -162,6 +162,14 @@ else
   # panel's DCS commands go out before msm_dsi_host_enable() has powered the
   # host, and every transfer returns -EINVAL.
   grep -q 'prepare_prev_first = true' "$PANEL_PATCH" || { echo "panel driver does not request the DSI host to pre-enable first"; fail=1; }
+  # The stock panel uses bl-dcs-big-endian: 0x51 carries MSB first, so a
+  # standard little-endian DCS brightness write lands as a far lower value.
+  grep -q 'brightness >> 8' "$PANEL_PATCH" || { echo "panel driver sends the DCS brightness little-endian"; fail=1; }
+  # The stock sequence sends display-on after the video stream starts.
+  if ! grep -A12 'static int j9_panel_enable' "$PANEL_PATCH" | grep -q 'mipi_dsi_dcs_set_display_on'; then
+    echo "panel driver does not send display-on once the video stream runs"
+    fail=1
+  fi
 fi
 if [ -f patches/series ] && ! grep -q '0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch' patches/series; then
   echo "series lacks the panel driver patch"
