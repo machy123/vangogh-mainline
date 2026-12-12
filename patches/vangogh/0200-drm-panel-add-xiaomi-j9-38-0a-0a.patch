@@ -89,7 +89,7 @@ new file mode 100644
 index 0000000..2f8d6a2
 --- /dev/null
 +++ b/drivers/gpu/drm/panel/panel-xiaomi-j9-38-0a-0a.c
-@@ -0,0 +1,350 @@
+@@ -0,0 +1,356 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Xiaomi j9-38-0a-0a panel (Mi 10 Lite Zoom / Mi 10 Youth Edition).
@@ -362,6 +362,12 @@ index 0000000..2f8d6a2
 +		return PTR_ERR(ctx);
 +
 +	ctx->dsi = dsi;
++
++	/*
++	 * Prepare sends DCS commands, so the DSI host has to be powered up
++	 * first; pre_enable normally runs from the last bridge to the first.
++	 */
++	ctx->panel.prepare_prev_first = true;
 +
 +	ctx->vdd = devm_regulator_get(dev, "vdd");
 +	if (IS_ERR(ctx->vdd))

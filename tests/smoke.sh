@@ -158,6 +158,10 @@ else
     echo "panel driver treats the DCS byte count as an error and aborts the init sequence"
     fail=1
   fi
+  # pre_enable runs from the last bridge to the first: without this flag the
+  # panel's DCS commands go out before msm_dsi_host_enable() has powered the
+  # host, and every transfer returns -EINVAL.
+  grep -q 'prepare_prev_first = true' "$PANEL_PATCH" || { echo "panel driver does not request the DSI host to pre-enable first"; fail=1; }
 fi
 if [ -f patches/series ] && ! grep -q '0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch' patches/series; then
   echo "series lacks the panel driver patch"
