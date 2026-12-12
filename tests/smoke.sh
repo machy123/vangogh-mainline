@@ -152,6 +152,12 @@ else
   grep -q 'panel-xiaomi-j9-38-0a-0a.c' "$PANEL_PATCH" || { echo "panel patch lacks the driver"; fail=1; }
   grep -q 'devm_drm_panel_alloc' "$PANEL_PATCH" || { echo "panel driver uses the removed drm_panel_init API"; fail=1; }
   grep -q 'xiaomi,j9-38-0a-0a' "$PANEL_PATCH" || { echo "panel patch lacks the panel node"; fail=1; }
+  # mipi_dsi_dcs_write() returns the number of bytes sent on success, so the
+  # init sequence must only abort on a negative return.
+  if ! grep -A1 'j9_init_seq\[i\].len);' "$PANEL_PATCH" | grep -q 'if (ret < 0)'; then
+    echo "panel driver treats the DCS byte count as an error and aborts the init sequence"
+    fail=1
+  fi
 fi
 if [ -f patches/series ] && ! grep -q '0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch' patches/series; then
   echo "series lacks the panel driver patch"

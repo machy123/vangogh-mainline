@@ -248,7 +248,7 @@ index 0000000..2f8d6a2
 +		ret = mipi_dsi_dcs_write(dsi, j9_init_seq[i].cmd,
 +					 j9_init_seq[i].data,
 +					 j9_init_seq[i].len);
-+		if (ret)
++		if (ret < 0)
 +			goto err_reset;
 +	}
 +
