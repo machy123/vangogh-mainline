@@ -13,3 +13,4 @@ patches/upstream/14-dts.patch
 patches/vangogh/0100-arm64-dts-qcom-add-xiaomi-vangogh.patch
 patches/vangogh/0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch
 patches/vangogh/0201-arm64-dts-vangogh-touch.patch
+patches/vangogh/0202-arm64-dts-qcom-pm8150l-add-labibb.patch

@@ -2,7 +2,7 @@ diff --git a/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts b/arch/arm64/boo
 index 4465170..ade3bec 100644
 --- a/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
 +++ b/arch/arm64/boot/dts/qcom/sm7250-xiaomi-vangogh.dts
-@@ -254,3 +254,48 @@
+@@ -254,3 +254,50 @@
  		linux,cma-default;
  	};
  };
@@ -26,6 +26,8 @@ index 4465170..ade3bec 100644
 +
 +		vddio-supply = <&vreg_l1c_1p8>;
 +		vdd-supply = <&vreg_l16a_3p0>;
++		lab-supply = <&lab>;
++		ibb-supply = <&ibb>;
 +
 +		/* Downstream reset sequence is <0 1ms>, <1 5ms>. */
 +		reset-gpios = <&pm8150l_gpios 3 GPIO_ACTIVE_LOW>;
@@ -87,7 +89,7 @@ new file mode 100644
 index 0000000..2f8d6a2
 --- /dev/null
 +++ b/drivers/gpu/drm/panel/panel-xiaomi-j9-38-0a-0a.c
-@@ -0,0 +1,309 @@
+@@ -0,0 +1,350 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Xiaomi j9-38-0a-0a panel (Mi 10 Lite Zoom / Mi 10 Youth Edition).
@@ -117,6 +119,8 @@ index 0000000..2f8d6a2
 +	struct mipi_dsi_device *dsi;
 +	struct regulator *vdd;
 +	struct regulator *vddio;
++	struct regulator *lab;
++	struct regulator *ibb;
 +	struct gpio_desc *reset;
 +	struct backlight_device *backlight;
 +	bool prepared;
@@ -214,6 +218,21 @@ index 0000000..2f8d6a2
 +	if (ret)
 +		goto err_vdd;
 +
++	if (ctx->lab) {
++		regulator_set_voltage(ctx->lab, 5500000, 5500000);
++		ret = regulator_enable(ctx->lab);
++		if (ret)
++			goto err_vdd_off;
++	}
++
++	if (ctx->ibb) {
++		regulator_set_voltage(ctx->ibb, 5500000, 5500000);
++		ret = regulator_enable(ctx->ibb);
++		if (ret)
++			goto err_lab;
++		msleep(20);
++	}
++
 +	/* Downstream reset sequence: <0 1 ms>, <1 5 ms>. */
 +	gpiod_set_value_cansleep(ctx->reset, 1);
 +	msleep(1);
@@ -243,6 +262,12 @@ index 0000000..2f8d6a2
 +
 +err_reset:
 +	gpiod_set_value_cansleep(ctx->reset, 1);
++	if (ctx->ibb)
++		regulator_disable(ctx->ibb);
++err_lab:
++	if (ctx->lab)
++		regulator_disable(ctx->lab);
++err_vdd_off:
 +	regulator_disable(ctx->vdd);
 +err_vdd:
 +	regulator_disable(ctx->vddio);
@@ -264,6 +289,10 @@ index 0000000..2f8d6a2
 +		return ret;
 +	msleep(20);
 +
++	if (ctx->ibb)
++		regulator_disable(ctx->ibb);
++	if (ctx->lab)
++		regulator_disable(ctx->lab);
 +	regulator_disable(ctx->vdd);
 +	regulator_disable(ctx->vddio);
 +	gpiod_set_value_cansleep(ctx->reset, 1);
@@ -341,6 +370,20 @@ index 0000000..2f8d6a2
 +	ctx->vddio = devm_regulator_get(dev, "vddio");
 +	if (IS_ERR(ctx->vddio))
 +		return dev_err_probe(dev, PTR_ERR(ctx->vddio), "failed to get vddio\n");
++
++	ctx->lab = devm_regulator_get_optional(dev, "lab");
++	if (IS_ERR(ctx->lab)) {
++		if (PTR_ERR(ctx->lab) != -ENODEV)
++			return dev_err_probe(dev, PTR_ERR(ctx->lab), "failed to get lab\n");
++		ctx->lab = NULL;
++	}
++
++	ctx->ibb = devm_regulator_get_optional(dev, "ibb");
++	if (IS_ERR(ctx->ibb)) {
++		if (PTR_ERR(ctx->ibb) != -ENODEV)
++			return dev_err_probe(dev, PTR_ERR(ctx->ibb), "failed to get ibb\n");
++		ctx->ibb = NULL;
++	}
 +
 +	ctx->reset = devm_gpiod_get(dev, "reset", GPIOD_OUT_LOW);
 +	if (IS_ERR(ctx->reset))

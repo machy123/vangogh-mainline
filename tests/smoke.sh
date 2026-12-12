@@ -82,7 +82,8 @@ if [ -f scripts/build-kernel.sh ]; then
   for sym in CONFIG_QCOM_WDT CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2 \
              CONFIG_POWER_RESET_QCOM_PON CONFIG_USB_DWC3_QCOM CONFIG_USB_CONFIGFS \
              CONFIG_INTERCONNECT_QCOM_SM7250 CONFIG_I2C_QCOM_GENI \
-             CONFIG_DRM_MSM CONFIG_DRM_PANEL_XIAOMI_J9_38_0A_0A; do
+             CONFIG_DRM_MSM CONFIG_DRM_PANEL_XIAOMI_J9_38_0A_0A \
+             CONFIG_REGULATOR_QCOM_LABIBB; do
     grep -q "$sym" scripts/build-kernel.sh || {
       echo "build-kernel.sh config check omits $sym"
       fail=1
@@ -158,9 +159,30 @@ if [ -f patches/series ] && ! grep -q '0200-drm-panel-add-xiaomi-j9-38-0a-0a.pat
 fi
 [ -f configs/vangogh-display.config ] || { echo "missing: configs/vangogh-display.config"; fail=1; }
 if [ -f configs/vangogh-display.config ]; then
-  for sym in CONFIG_QCOM_OCMEM=y CONFIG_DRM_MSM=y CONFIG_DRM_MSM_DSI_7NM_PHY=y; do
+  for sym in CONFIG_QCOM_OCMEM=y CONFIG_DRM_MSM=y CONFIG_DRM_MSM_DSI_7NM_PHY=y \
+             CONFIG_REGULATOR_QCOM_LABIBB=y; do
     grep -q "^$sym\$" configs/vangogh-display.config || { echo "vangogh-display.config lacks $sym (DRM_MSM would be demoted to m)"; fail=1; }
   done
+fi
+
+# The AMOLED panel is dark without its ELVDD/ELVSS boosts (LAB/IBB on the PM8150L).
+LABIBB_PATCH=patches/vangogh/0202-arm64-dts-qcom-pm8150l-add-labibb.patch
+if [ ! -f "$LABIBB_PATCH" ]; then
+  echo "missing: $LABIBB_PATCH"
+  fail=1
+else
+  grep -q 'qcom,pmi8998-lab-ibb' "$LABIBB_PATCH" || { echo "LAB/IBB patch lacks the regulator node"; fail=1; }
+  grep -q 'sc-err' "$LABIBB_PATCH" || { echo "LAB/IBB patch lacks the interrupt names"; fail=1; }
+fi
+if [ -f patches/series ] && ! grep -q '0202-arm64-dts-qcom-pm8150l-add-labibb.patch' patches/series; then
+  echo "series lacks the LAB/IBB patch"
+  fail=1
+fi
+if [ -f "$PANEL_PATCH" ]; then
+  grep -q 'lab-supply = <&lab>' "$PANEL_PATCH" || { echo "panel node lacks lab-supply"; fail=1; }
+  grep -q 'ibb-supply = <&ibb>' "$PANEL_PATCH" || { echo "panel node lacks ibb-supply"; fail=1; }
+  grep -q 'regulator_get_optional(dev, "lab")' "$PANEL_PATCH" || { echo "panel driver does not handle the lab rail"; fail=1; }
+  grep -q 'regulator_get_optional(dev, "ibb")' "$PANEL_PATCH" || { echo "panel driver does not handle the ibb rail"; fail=1; }
 fi
 
 # Task 8: FocalTech touch

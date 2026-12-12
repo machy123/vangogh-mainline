@@ -43,8 +43,9 @@ apply or compile, drop it from `patches/series` and record the reason here.
 | Patch | Purpose |
 |---|---|
 | `0100-arm64-dts-qcom-add-xiaomi-vangogh.patch` | Minimal M1 board DTS: regulators, UFS, USB gadget, ramoops/CMA |
-| `0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch` | Panel driver, Kconfig/Makefile and the DTS nodes that enable display |
+| `0200-drm-panel-add-xiaomi-j9-38-0a-0a.patch` | Panel driver, Kconfig/Makefile and the DTS nodes that enable display; powers the panel's LAB/IBB (ELVDD/ELVSS) rails |
 | `0201-arm64-dts-vangogh-touch.patch` | FocalTech FT8719 touch on i2c1 |
+| `0202-arm64-dts-qcom-pm8150l-add-labibb.patch` | PM8150L AMOLED LAB/IBB regulators (ab@de00, ibb@dc00) via the mainline `qcom,pmi8998-lab-ibb` driver; the panel is black without them |
 
 `0200` and `0201` carry the DTS changes instead of editing `0100`: once a patch
 is in the series, editing it would invalidate every later patch context.
