@@ -23,7 +23,8 @@ missing=""
 for sym in CONFIG_QCOM_WDT CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2 \
            CONFIG_POWER_RESET_QCOM_PON CONFIG_PSTORE_RAM \
            CONFIG_SCSI_UFS_QCOM CONFIG_PHY_QCOM_QMP_UFS \
-           CONFIG_USB_DWC3_QCOM CONFIG_USB_CONFIGFS; do
+           CONFIG_USB_DWC3_QCOM CONFIG_USB_CONFIGFS \
+           CONFIG_INTERCONNECT_QCOM_SM7250; do
     grep -q "^$sym=y$" out/.config || missing="$missing $sym"
 done
 if [ -n "$missing" ]; then

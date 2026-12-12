@@ -80,7 +80,8 @@ if [ -f scripts/build-kernel.sh ]; then
     fail=1
   }
   for sym in CONFIG_QCOM_WDT CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2 \
-             CONFIG_POWER_RESET_QCOM_PON CONFIG_USB_DWC3_QCOM CONFIG_USB_CONFIGFS; do
+             CONFIG_POWER_RESET_QCOM_PON CONFIG_USB_DWC3_QCOM CONFIG_USB_CONFIGFS \
+             CONFIG_INTERCONNECT_QCOM_SM7250; do
     grep -q "$sym" scripts/build-kernel.sh || {
       echo "build-kernel.sh config check omits $sym"
       fail=1
@@ -134,7 +135,8 @@ fi
 [ -f configs/vangogh-base.config ] || { echo "missing: configs/vangogh-base.config"; fail=1; }
 if [ -f configs/vangogh-base.config ]; then
   for sym in CONFIG_QCOM_WDT=y CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y \
-             CONFIG_POWER_RESET_QCOM_PON=y CONFIG_PSTORE_RAM=y; do
+             CONFIG_POWER_RESET_QCOM_PON=y CONFIG_PSTORE_RAM=y \
+             CONFIG_INTERCONNECT_QCOM_SM7250=y; do
     grep -q "^$sym\$" configs/vangogh-base.config || { echo "vangogh-base.config lacks $sym (must be built in, not a module)"; fail=1; }
   done
 fi
