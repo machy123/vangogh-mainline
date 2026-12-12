@@ -39,6 +39,16 @@ if [ -f scripts/fetch-stock.sh ]; then
   fi
 fi
 
+# fastboot 37 prints getvar results on stderr; both scripts must read them.
+for f in scripts/restore-stock.sh scripts/flash-boot.sh; do
+  [ -f "$f" ] || continue
+  grep -q 'fastboot getvar product 2>&1' "$f" || { echo "$f discards the fastboot getvar output"; fail=1; }
+done
+if [ -f scripts/restore-stock.sh ] && grep -q -- '--disable-verity' scripts/restore-stock.sh; then
+  echo "restore-stock.sh patches the stock vbmeta; flash it unchanged"
+  fail=1
+fi
+
 # Task 2: cloud build scaffold
 for f in scripts/fetch-kernel.sh scripts/apply-patches.sh scripts/build-kernel.sh \
          .github/workflows/build.yml docs/design.md LICENSE README.md; do

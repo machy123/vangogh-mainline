@@ -5,13 +5,13 @@ set -eu
 
 [ -f out/boot.img ] || { echo "missing out/boot.img" >&2; exit 1; }
 
-PRODUCT="$(fastboot getvar product 2>/dev/null | sed -n 's/^product: //p' | tr -d '\r')"
+PRODUCT="$(fastboot getvar product 2>&1 | sed -n 's/^product: //p' | tr -d '\r')"
 if [ "$PRODUCT" != "vangogh" ]; then
     echo "device is '${PRODUCT:-unknown}', expected vangogh; refusing to flash" >&2
     exit 1
 fi
 
-SLOT="$(fastboot getvar current-slot 2>/dev/null | sed -n 's/^current-slot: //p' | tr -d '\r' || true)"
+SLOT="$(fastboot getvar current-slot 2>&1 | sed -n 's/^current-slot: //p' | tr -d '\r' || true)"
 SLOT_ARG=""
 [ -n "$SLOT" ] && SLOT_ARG="--slot all"
 
